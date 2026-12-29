@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farm Simülatör Mobile</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#173014">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:dark;--yesil:#7ed50a;--kart:#0f2410cc;--cizgi:#35552a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#fff;font:16px/1.4 system-ui,sans-serif;background:#07140c linear-gradient(#173014,#07140c 70%) fixed}
+.sar{max-width:720px;margin:auto;padding:14px 14px 110px}
+.afis{position:relative;overflow:hidden;border-radius:24px;border:1px solid var(--cizgi);height:220px}
+.afis svg{position:absolute;inset:0;width:100%;height:100%}
+.afis div{position:relative;padding:22px;text-shadow:0 2px 8px #000}
+h1{margin:0;font-size:clamp(1.8rem,8vw,3rem);line-height:1.05}
+input{width:100%;margin:14px 0;padding:16px;font:inherit;color:#fff;background:var(--kart);border:2px solid var(--cizgi);border-radius:18px}
+.surumler{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+button{padding:12px 4px;font:700 .95rem system-ui,sans-serif;color:#fff;background:var(--kart);border:2px solid var(--cizgi);border-radius:14px}
+button[aria-pressed=true]{background:var(--yesil);color:#0b1a05;border-color:var(--yesil)}
+h2{font-size:1.4rem;margin:26px 0 10px}
+article{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--kart);border:1px solid var(--cizgi);border-radius:18px;padding:14px;margin-bottom:10px}
+article h3,article p{margin:0}
+article a,article span{white-space:nowrap;background:var(--yesil);color:#0b1a05;font-weight:700;padding:10px 16px;border-radius:12px;text-decoration:none}
+article span{background:#2b3b27;color:#cfd8ca}
+.bos{text-align:center;color:#a9b8a3;padding:30px 0}
+footer{font-size:.8rem;color:#a9b8a3;text-align:center}
+nav{position:fixed;left:10px;right:10px;bottom:10px;max-width:700px;margin:auto;display:flex;gap:8px;padding:8px;background:#0b1a0af2;border:1px solid var(--cizgi);border-radius:24px}
+nav button{flex:1;border:0}
+.kesfet{display:flex;justify-content:space-between;align-items:center}
+.kesfet h2 b{color:var(--yesil)}
+nav{align-items:flex-end}
+nav button{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;font-size:.75rem;padding:4px 0}
+nav i{font-style:normal;font-size:1.5rem;width:48px;height:48px;display:grid;place-items:center;border-radius:50%}
+nav button.aktif i{margin-top:-30px;width:64px;height:64px;background:radial-gradient(#8fd61f,#24430f);border:2px solid var(--yesil);box-shadow:0 0 18px #7ed50a88}
+dialog{width:min(92vw,420px);color:#fff;background:#0f2410;border:1px solid var(--cizgi);border-radius:20px}
+dialog button{width:100%;margin-top:8px}
+dialog input{margin:8px 0 0}
+.afis img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.6)}
+.sosyal{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.sosyal a{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px;color:#fff;text-decoration:none;font-weight:700;background:var(--kart);border:1px solid var(--cizgi);border-radius:18px}
+.sosyal i{font-style:normal;font-size:1.6rem;width:56px;height:56px;display:grid;place-items:center;border-radius:50%}
+.ust{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:8px 14px;background:#000}
+.ust button{border:0;background:#1c1f1b;border-radius:50%;width:44px;height:44px;padding:0;font-size:1.4rem}
+.ust img{width:48px;height:48px;border-radius:50%}
+.ust #giris{margin-left:auto;width:auto;padding:0 28px;border-radius:30px;font-size:1rem;background:var(--yesil);color:#0b1a05}
+.cipler{display:flex;flex-wrap:wrap;gap:8px}
+.cipler button{border-radius:30px;padding:12px 16px}
+.filtre{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0;color:#a9b8a3;font-size:.9rem}
+select{width:100%;margin-top:4px;padding:14px;font:inherit;color:#fff;background:#0f2410;border:1px solid var(--cizgi);border-radius:16px}
+.filtre .tam{grid-column:1/-1}
+#slayt{position:absolute;inset:0;padding:0;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;text-decoration:none;background:#173014 center/cover;transition:opacity .4s}
+#slayt[hidden]{display:none}
+#slayt span{padding:14px 20px;background:#000b;font-weight:700;font-size:1.2rem}
+</style>
+</head>
+<body>
+<div class="ust">
+  <button id="umenu" aria-label="Menü">☰</button>
+  <img src="icon-192.png" alt="">
+  <button id="giris">Giriş Yap</button>
+  <button id="uc" aria-label="Diğer">⋮</button>
+</div>
+<div class="sar">
+  <header class="afis">
+    <svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect width="400" height="220" fill="#1d4f73"/>
+      <circle cx="320" cy="60" r="28" fill="#f7c948"/>
+      <path d="M0 135Q100 90 200 130T400 115V220H0Z" fill="#3c7a2a"/>
+      <path d="M0 160Q150 130 400 165V220H0Z" fill="#8a6a1f"/>
+      <path d="M200 148L40 220M200 148L120 220M200 148V220M200 148L280 220M200 148L360 220" stroke="#e0b03a" stroke-width="5"/>
+      <g fill="#c92a2a"><path d="M262 140h62v24h-62zM270 115h30v27h-30z"/></g>
+      <g fill="#111" stroke="#bbb" stroke-width="4"><circle cx="275" cy="168" r="19"/><circle cx="320" cy="174" r="12"/></g>
+    </svg>
+    <img src="afis.jpg" alt="" onerror="this.remove()">
+    <div><h1>Farm Simülatör Mobile</h1><p>Tarımın En Güçlü Mod Platformu</p></div>
+    <a id="slayt" hidden><span></span></a>
+  </header>
+  <input id="ara" type="search" placeholder="Mod ara (traktör, römork, balya)" aria-label="Mod ara">
+  <div class="surumler" id="surumler"></div>
+  <div class="sosyal">
+    <a id="instagram"><i style="background:#b8327f">📷</i>Instagram</a>
+    <a id="youtube"><i style="background:#d32020">🎬</i>YouTube</a>
+  </div>
+  <div class="kesfet"><h2><b>★</b> <span id="baslik">Modları keşfet</span></h2><span id="sayi">0 mod</span></div>
+  <div class="cipler">
+    <button data-o="hafta">👑 Haftanın Seçimi</button>
+    <button data-o="devam">🛠️ Devam Eden</button>
+    <button data-o="paket">💾 Paketler</button>
+    <button id="sss">❓ Yardım / SSS</button>
+  </div>
+  <div class="filtre">
+    <select id="sira" class="tam" aria-label="Sıralama"><option value="yeni">🆕 En yeni</option><option value="ad">Ada göre</option><option value="puan">Puana göre</option></select>
+    <label>Marka<select id="marka"><option value="">Tüm markalar</option></select></label>
+    <label>En az puan<select id="puan"><option value="0">Hepsi</option><option value="3">3+</option><option value="4">4+</option><option value="5">5</option></select></label>
+  </div>
+  <main id="liste"></main>
+  <footer>Bu site resmî değildir ve GIANTS Software ile bağlantısı yoktur.</footer>
+</div>
+<nav>
+  <button class="aktif" data-n="ana"><i>⌂</i>Ana Sayfa</button>
+  <button data-n="kategori"><i>▦</i>Kategori</button>
+  <button data-n="ara"><i>⌕</i>Ara</button>
+  <button data-n="menu"><i>☰</i>Menü</button>
+  <button data-n="profil"><i>◯</i>Profil</button>
+</nav>
+<dialog id="pencere"><h2 id="pbaslik"></h2><div id="icerik"></div><button onclick="pencere.close()">Kapat</button></dialog>
+<script>
+// MODLARINIZI BURAYA EKLEYİN (her satır bir mod)
+const modlar = [
+  // {ad:"Mod adı", surum:23, resim:"mod1.jpg", tur:"Traktör", marka:"Massey", puan:5, hafta:true, bilgi:"Kısa açıklama", link:"indirme adresi"},
+];
+// HESAP LİNKLERİNİZİ TIRNAKLARIN İÇİNE YAZIN
+const hesaplar = { instagram: "", youtube: "" };
+for (const [id, adres] of Object.entries(hesaplar)) {
+  const a = document.getElementById(id);
+  if (adres) a.href = adres;
+  else a.onclick = () => alert("Link henüz eklenmedi.");
+}
+const ara = document.getElementById("ara"), surumler = document.getElementById("surumler");
+let secili = 0, tur = "", ozel = "";
+const sira = document.getElementById("sira"), marka = document.getElementById("marka"), puan = document.getElementById("puan");
+[...new Set(modlar.map(m => m.marka).filter(Boolean))].sort().forEach(x => marka.add(new Option(x, x)));
+[0,11,14,16,18,19,20,22,23,25,26].forEach(s => {
+  const b = document.createElement("button");
+  b.textContent = s ? "FS " + s : "Tümü";
+  b.dataset.s = s;
+  b.onclick = () => sec(s);
+  surumler.append(b);
+});
+function goster() {
+  const q = ara.value.toLocaleLowerCase("tr");
+  const bulunan = modlar.filter(m => (!secili || m.surum === secili) && (!tur || m.tur === tur) && (!ozel || m[ozel]) && (!marka.value || m.marka === marka.value) && (m.puan || 0) >= puan.value && m.ad.toLocaleLowerCase("tr").includes(q));
+  if (sira.value === "yeni") bulunan.reverse();
+  if (sira.value === "ad") bulunan.sort((a, b) => a.ad.localeCompare(b.ad, "tr"));
+  if (sira.value === "puan") bulunan.sort((a, b) => (b.puan || 0) - (a.puan || 0));
+  document.getElementById("sayi").textContent = bulunan.length + " mod";
+  document.getElementById("liste").innerHTML = bulunan.map(m => `<article><div><h3>${m.ad}</h3><p>FS ${m.surum}. ${m.bilgi}</p></div>${m.link ? `<a href="${m.link}">İndir</a>` : `<span>Yakında</span>`}</article>`).join("") || `<p class="bos">Henüz mod eklenmedi.</p>`;
+}
+function sec(s) {
+  secili = s;
+  [...surumler.children].forEach(b => b.setAttribute("aria-pressed", Number(b.dataset.s) === s));
+  document.getElementById("baslik").textContent = s || tur ? [s ? "FS " + s : "", tur].join(" ").trim() + " modları" : "Modları keşfet";
+  goster();
+}
+const pencere = document.getElementById("pencere"), icerik = document.getElementById("icerik");
+function ac(baslik, html) {
+  document.getElementById("pbaslik").textContent = baslik;
+  icerik.innerHTML = html;
+  pencere.showModal();
+}
+function turSec(t) { tur = t; pencere.close(); sec(secili); baslik.scrollIntoView(); }
+function yardim() {
+  pencere.close();
+  ac("Yardım / SSS", "<p><b>Mod nasıl indirilir?</b><br>Modun yanındaki İndir düğmesine basın.</p><p><b>Yakında ne demek?</b><br>İndirme linki henüz eklenmedi.</p>");
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("aktif", x === b));
+  const n = b.dataset.n;
+  if (n === "ana") { ozel = ""; cipIsaretle(); marka.value = ""; puan.value = "0"; tur = ""; ara.value = ""; sec(0); scrollTo(0, 0); }
+  if (n === "ara") { ara.scrollIntoView(); ara.focus(); }
+  if (n === "kategori") ac("Kategori", ["", "Traktör", "Römork", "Biçerdöver", "Ekipman", "Harita", "Diğer"].map(t => `<button onclick="turSec('${t}')">${t || "Tümü"}</button>`).join(""));
+  if (n === "menu") ac("Menü", `<button onclick="pencere.close();surumler.scrollIntoView()">Sürümler</button><button onclick="yardim()">Yardım / SSS</button>`);
+  if (n === "profil") {
+    let ad = "";
+    try { ad = localStorage.getItem("ad") || ""; } catch (e) {}
+    ac("Profil", `<p>Adınız yalnızca bu telefonda saklanır.</p><input id="kullanici" placeholder="Adınız">`);
+    const k = document.getElementById("kullanici");
+    k.value = ad;
+    k.oninput = () => { try { localStorage.setItem("ad", k.value); } catch (e) {} };
+  }
+});
+const baslik = document.getElementById("baslik");
+ara.oninput = sira.onchange = marka.onchange = puan.onchange = goster;
+function cipIsaretle() {
+  document.querySelectorAll("[data-o]").forEach(b => b.setAttribute("aria-pressed", b.dataset.o === ozel));
+}
+document.querySelectorAll("[data-o]").forEach(b => b.onclick = () => {
+  ozel = ozel === b.dataset.o ? "" : b.dataset.o;
+  cipIsaretle();
+  goster();
+});
+const altDugme = n => document.querySelector(`nav [data-n="${n}"]`).click();
+document.getElementById("umenu").onclick = document.getElementById("uc").onclick = () => altDugme("menu");
+document.getElementById("giris").onclick = () => altDugme("profil");
+document.getElementById("sss").onclick = yardim;
+sec(0);
+</script>
+<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
+<script>
+// Modlar afişte 3 saniyede bir sırayla döner
+if (modlar.length) {
+  const slayt = document.getElementById("slayt");
+  let sira_no = 0;
+  const goruntule = () => {
+    const m = modlar[sira_no % modlar.length];
+    slayt.style.backgroundImage = m.resim ? `url("${m.resim}")` : "none";
+    slayt.firstElementChild.textContent = "FS " + m.surum + ": " + m.ad;
+    if (m.link) slayt.href = m.link; else slayt.removeAttribute("href");
+  };
+  goruntule();
+  slayt.hidden = false;
+  setInterval(() => {
+    slayt.style.opacity = 0;
+    setTimeout(() => { sira_no++; goruntule(); slayt.style.opacity = 1; }, 400);
+  }, 3000);
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="uye.js"></script>
+</body>
+</html>
