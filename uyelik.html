@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Üye alanı | Farm Simülatör Mobile</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:520px;padding:16px;background:#0d1f0f;color:#fff;font:16px system-ui,sans-serif}
+a{color:#7ed50a}
+section,article{border:2px solid #355528;border-radius:20px;padding:16px;margin:16px 0}
+input,select,textarea,button{width:100%;font:inherit;padding:14px;margin:6px 0;border-radius:16px;border:2px solid #355528;background:#10240f;color:#fff}
+button{background:#7ed50a;border:0;color:#12210a;font-weight:700}
+button.ikinci{background:none;border:2px solid #355528;color:#fff}
+button:disabled{opacity:.5}
+#durum{color:#ffd84d;min-height:1.4em}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<a href="index.html">Ana sayfaya dön</a>
+<h1>Üye alanı</h1>
+<p id="durum" role="status"></p>
+
+<section id="giris">
+  <input id="eposta" type="email" placeholder="E-posta" autocomplete="email">
+  <input id="sifre" type="password" placeholder="Şifre (en az 6 karakter)">
+  <button id="girisBtn">Giriş yap</button>
+  <button id="kayitBtn" class="ikinci">Kayıt ol</button>
+</section>
+
+<section id="panel" hidden>
+  <h2>Mod yükle</h2>
+  <input id="baslik" placeholder="Mod adı" maxlength="80">
+  <select id="surum"></select>
+  <textarea id="aciklama" placeholder="Açıklama" maxlength="500"></textarea>
+  <input id="dosya" type="file" accept=".zip">
+  <button id="yukleBtn">Modu yükle</button>
+  <button id="cikisBtn" class="ikinci">Çıkış yap</button>
+</section>
+
+<h2>Modlar</h2>
+<div id="liste"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// Supabase panelinden kopyala:
+const URL_ = "BURAYA_PROJECT_URL";
+const KEY = "BURAYA_ANON_KEY";   // service_role anahtarını ASLA yazma
+
+const $ = id => document.getElementById(id);
+const bildir = m => $("durum").textContent = m;
+if (URL_.startsWith("BURAYA")) bildir("Kurulum eksik: Supabase bilgilerini ekle.");
+const db = supabase.createClient(URL_.startsWith("http") ? URL_ : "https://ornek.supabase.co", KEY);
+let kullanici = null;
+
+[11,14,16,18,19,20,22,23,25,26].forEach(n => $("surum").add(new Option("FS " + n)));
+
+const bilgiler = () => ({ email: $("eposta").value.trim(), password: $("sifre").value });
+
+$("kayitBtn").onclick = async () => {
+  const { data, error } = await db.auth.signUp({ ...bilgiler(), options:{ emailRedirectTo: location.href } });
+  bildir(error ? "Kayıt olmadı: " + error.message : data.session ? "Kayıt tamam." : "E-postana gelen onay bağlantısına dokun.");
+};
+$("girisBtn").onclick = async () => {
+  const { error } = await db.auth.signInWithPassword(bilgiler());
+  bildir(error ? "Giriş olmadı: " + error.message : "Giriş yapıldı.");
+};
+$("cikisBtn").onclick = () => db.auth.signOut();
+
+$("yukleBtn").onclick = async () => {
+  const f = $("dosya").files[0], baslik = $("baslik").value.trim();
+  if (!baslik || !f) return bildir("Mod adı ve dosya gerekli.");
+  if (!f.name.toLowerCase().endsWith(".zip")) return bildir("Sadece .zip yüklenebilir.");
+  if (f.size > 50 * 1024 * 1024) return bildir("Dosya 50 MB'tan büyük olamaz.");
+  $("yukleBtn").disabled = true;
+  bildir("Yükleniyor...");
+  const yol = kullanici.id + "/" + Date.now() + ".zip";
+  let { error } = await db.storage.from("modlar").upload(yol, f);
+  if (!error) {
+    ({ error } = await db.from("modlar").insert({ baslik, surum: $("surum").value, aciklama: $("aciklama").value, yol }));
+    if (error) await db.storage.from("modlar").remove([yol]);
+  }
+  $("yukleBtn").disabled = false;
+  bildir(error ? "Yüklenemedi: " + error.message : "Mod yüklendi, yönetici onayı bekliyor.");
+  if (!error) { $("baslik").value = $("aciklama").value = $("dosya").value = ""; listele(); }
+};
+
+function ekle(ust, etiket, metin) {
+  const e = document.createElement(etiket);
+  e.textContent = metin;
+  ust.append(e);
+  return e;
+}
+
+async function listele() {
+  const { data, error } = await db.from("modlar").select().order("tarih", { ascending:false }).limit(50);
+  const liste = $("liste");
+  liste.textContent = "";
+  if (error || !data.length) return ekle(liste, "p", "Henüz mod yok.");
+  data.forEach(m => {
+    const kart = ekle(liste, "article", "");
+    ekle(kart, "h3", m.baslik);
+    ekle(kart, "p", m.surum + (m.onayli ? "" : " (onay bekliyor)"));
+    ekle(kart, "p", m.aciklama);
+    ekle(kart, "a", "İndir").href = db.storage.from("modlar").getPublicUrl(m.yol, { download:true }).data.publicUrl;
+  });
+}
+
+db.auth.onAuthStateChange((_, oturum) => {
+  kullanici = oturum?.user ?? null;
+  $("giris").hidden = !!kullanici;
+  $("panel").hidden = !kullanici;
+  setTimeout(listele);
+});
+</script>
+</body>
+</html>
