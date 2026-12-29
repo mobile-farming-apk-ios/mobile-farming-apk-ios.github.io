@@ -45,9 +45,9 @@ button:disabled{opacity:.5}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-// Supabase panelinden kopyala:
+// Supabase panelinden kopyala
 const URL_ = "BURAYA_PROJECT_URL";
-const KEY = "BURAYA_ANON_KEY";   // service_role anahtarını ASLA yazma
+const KEY = "BURAYA_ANON_KEY";   // service_role / secret anahtarını ASLA yazma
 
 const $ = id => document.getElementById(id);
 const bildir = m => $("durum").textContent = m;
@@ -98,7 +98,8 @@ async function listele() {
   const { data, error } = await db.from("modlar").select().order("tarih", { ascending:false }).limit(50);
   const liste = $("liste");
   liste.textContent = "";
-  if (error || !data.length) return ekle(liste, "p", "Henüz mod yok.");
+  if (error) return ekle(liste, "p", "Liste alınamadı.");
+  if (!data.length) return ekle(liste, "p", "Henüz mod yok.");
   data.forEach(m => {
     const kart = ekle(liste, "article", "");
     ekle(kart, "h3", m.baslik);
