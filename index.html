@@ -51,6 +51,9 @@ dialog input{margin:8px 0 0}
 .filtre{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0;color:#a9b8a3;font-size:.9rem}
 select{width:100%;margin-top:4px;padding:14px;font:inherit;color:#fff;background:#0f2410;border:1px solid var(--cizgi);border-radius:16px}
 .filtre .tam{grid-column:1/-1}
+#slayt{position:absolute;inset:0;padding:0;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;text-decoration:none;background:#173014 center/cover;transition:opacity .4s}
+#slayt[hidden]{display:none}
+#slayt span{padding:14px 20px;background:#000b;font-weight:700;font-size:1.2rem}
 </style>
 </head>
 <body>
@@ -73,6 +76,7 @@ select{width:100%;margin-top:4px;padding:14px;font:inherit;color:#fff;background
     </svg>
     <img src="afis.jpg" alt="" onerror="this.remove()">
     <div><h1>Farm Simülatör Mobile</h1><p>Tarımın En Güçlü Mod Platformu</p></div>
+    <a id="slayt" hidden><span></span></a>
   </header>
   <input id="ara" type="search" placeholder="Mod ara (traktör, römork, balya)" aria-label="Mod ara">
   <div class="surumler" id="surumler"></div>
@@ -106,7 +110,7 @@ select{width:100%;margin-top:4px;padding:14px;font:inherit;color:#fff;background
 <script>
 // MODLARINIZI BURAYA EKLEYİN (her satır bir mod)
 const modlar = [
-  // {ad:"Mod adı", surum:23, tur:"Traktör", marka:"Massey", puan:5, hafta:true, bilgi:"Kısa açıklama", link:"indirme adresi"},
+  // {ad:"Mod adı", surum:23, resim:"mod1.jpg", tur:"Traktör", marka:"Massey", puan:5, hafta:true, bilgi:"Kısa açıklama", link:"indirme adresi"},
 ];
 // HESAP LİNKLERİNİZİ TIRNAKLARIN İÇİNE YAZIN
 const hesaplar = { instagram: "", youtube: "" };
@@ -185,5 +189,24 @@ document.getElementById("sss").onclick = yardim;
 sec(0);
 </script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
+<script>
+// Modlar afişte 3 saniyede bir sırayla döner
+if (modlar.length) {
+  const slayt = document.getElementById("slayt");
+  let sira_no = 0;
+  const goruntule = () => {
+    const m = modlar[sira_no % modlar.length];
+    slayt.style.backgroundImage = m.resim ? `url("${m.resim}")` : "none";
+    slayt.firstElementChild.textContent = "FS " + m.surum + ": " + m.ad;
+    if (m.link) slayt.href = m.link; else slayt.removeAttribute("href");
+  };
+  goruntule();
+  slayt.hidden = false;
+  setInterval(() => {
+    slayt.style.opacity = 0;
+    setTimeout(() => { sira_no++; goruntule(); slayt.style.opacity = 1; }, 400);
+  }, 3000);
+}
+</script>
 </body>
 </html>
