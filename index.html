@@ -26,6 +26,15 @@ article span{background:#2b3b27;color:#cfd8ca}
 footer{font-size:.8rem;color:#a9b8a3;text-align:center}
 nav{position:fixed;left:10px;right:10px;bottom:10px;max-width:700px;margin:auto;display:flex;gap:8px;padding:8px;background:#0b1a0af2;border:1px solid var(--cizgi);border-radius:24px}
 nav button{flex:1;border:0}
+.kesfet{display:flex;justify-content:space-between;align-items:center}
+.kesfet h2 b{color:var(--yesil)}
+nav{align-items:flex-end}
+nav button{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;font-size:.75rem;padding:4px 0}
+nav i{font-style:normal;font-size:1.5rem;width:48px;height:48px;display:grid;place-items:center;border-radius:50%}
+nav button.aktif i{margin-top:-30px;width:64px;height:64px;background:radial-gradient(#8fd61f,#24430f);border:2px solid var(--yesil);box-shadow:0 0 18px #7ed50a88}
+dialog{width:min(92vw,420px);color:#fff;background:#0f2410;border:1px solid var(--cizgi);border-radius:20px}
+dialog button{width:100%;margin-top:8px}
+dialog input{margin:8px 0 0}
 </style>
 </head>
 <body>
@@ -44,22 +53,25 @@ nav button{flex:1;border:0}
   </header>
   <input id="ara" type="search" placeholder="Mod ara (traktör, römork, balya)" aria-label="Mod ara">
   <div class="surumler" id="surumler"></div>
-  <h2 id="baslik">Tüm modlar</h2>
+  <div class="kesfet"><h2><b>★</b> <span id="baslik">Modları keşfet</span></h2><span id="sayi">0 mod</span></div>
   <main id="liste"></main>
   <footer>Bu site resmî değildir ve GIANTS Software ile bağlantısı yoktur.</footer>
 </div>
 <nav>
-  <button onclick="sec(0);scrollTo(0,0)">Ana sayfa</button>
-  <button onclick="surumler.scrollIntoView()">Sürümler</button>
-  <button onclick="ara.focus()">Ara</button>
+  <button class="aktif" data-n="ana"><i>⌂</i>Ana Sayfa</button>
+  <button data-n="kategori"><i>▦</i>Kategori</button>
+  <button data-n="ara"><i>⌕</i>Ara</button>
+  <button data-n="menu"><i>☰</i>Menü</button>
+  <button data-n="profil"><i>◯</i>Profil</button>
 </nav>
+<dialog id="pencere"><h2 id="pbaslik"></h2><div id="icerik"></div><button onclick="pencere.close()">Kapat</button></dialog>
 <script>
 // MODLARINIZI BURAYA EKLEYİN (her satır bir mod)
 const modlar = [
-  // {ad:"Mod adı", surum:23, bilgi:"Kısa açıklama", link:"indirme adresi"},
+  // {ad:"Mod adı", surum:23, tur:"Traktör", bilgi:"Kısa açıklama", link:"indirme adresi"},
 ];
 const ara = document.getElementById("ara"), surumler = document.getElementById("surumler");
-let secili = 0;
+let secili = 0, tur = "";
 [0,11,14,16,18,19,20,22,23,25,26].forEach(s => {
   const b = document.createElement("button");
   b.textContent = s ? "FS " + s : "Tümü";
@@ -69,15 +81,44 @@ let secili = 0;
 });
 function goster() {
   const q = ara.value.toLocaleLowerCase("tr");
-  const bulunan = modlar.filter(m => (!secili || m.surum === secili) && m.ad.toLocaleLowerCase("tr").includes(q));
+  const bulunan = modlar.filter(m => (!secili || m.surum === secili) && (!tur || m.tur === tur) && m.ad.toLocaleLowerCase("tr").includes(q));
+  document.getElementById("sayi").textContent = bulunan.length + " mod";
   document.getElementById("liste").innerHTML = bulunan.map(m => `<article><div><h3>${m.ad}</h3><p>FS ${m.surum}. ${m.bilgi}</p></div>${m.link ? `<a href="${m.link}">İndir</a>` : `<span>Yakında</span>`}</article>`).join("") || `<p class="bos">Henüz mod eklenmedi.</p>`;
 }
 function sec(s) {
   secili = s;
   [...surumler.children].forEach(b => b.setAttribute("aria-pressed", Number(b.dataset.s) === s));
-  document.getElementById("baslik").textContent = s ? "FS " + s + " modları" : "Tüm modlar";
+  document.getElementById("baslik").textContent = s || tur ? [s ? "FS " + s : "", tur].join(" ").trim() + " modları" : "Modları keşfet";
   goster();
 }
+const pencere = document.getElementById("pencere"), icerik = document.getElementById("icerik");
+function ac(baslik, html) {
+  document.getElementById("pbaslik").textContent = baslik;
+  icerik.innerHTML = html;
+  pencere.showModal();
+}
+function turSec(t) { tur = t; pencere.close(); sec(secili); baslik.scrollIntoView(); }
+function yardim() {
+  pencere.close();
+  ac("Yardım / SSS", "<p><b>Mod nasıl indirilir?</b><br>Modun yanındaki İndir düğmesine basın.</p><p><b>Yakında ne demek?</b><br>İndirme linki henüz eklenmedi.</p>");
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("aktif", x === b));
+  const n = b.dataset.n;
+  if (n === "ana") { tur = ""; ara.value = ""; sec(0); scrollTo(0, 0); }
+  if (n === "ara") { ara.scrollIntoView(); ara.focus(); }
+  if (n === "kategori") ac("Kategori", ["", "Traktör", "Römork", "Biçerdöver", "Ekipman", "Harita", "Diğer"].map(t => `<button onclick="turSec('${t}')">${t || "Tümü"}</button>`).join(""));
+  if (n === "menu") ac("Menü", `<button onclick="pencere.close();surumler.scrollIntoView()">Sürümler</button><button onclick="yardim()">Yardım / SSS</button>`);
+  if (n === "profil") {
+    let ad = "";
+    try { ad = localStorage.getItem("ad") || ""; } catch (e) {}
+    ac("Profil", `<p>Adınız yalnızca bu telefonda saklanır.</p><input id="kullanici" placeholder="Adınız">`);
+    const k = document.getElementById("kullanici");
+    k.value = ad;
+    k.oninput = () => { try { localStorage.setItem("ad", k.value); } catch (e) {} };
+  }
+});
+const baslik = document.getElementById("baslik");
 ara.oninput = goster;
 sec(0);
 </script>
