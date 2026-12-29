@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Farm Simülatör Mobile</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#173014">
+<link rel="icon" href="icon-192.png">
 <style>
 :root{color-scheme:dark;--yesil:#7ed50a;--kart:#0f2410cc;--cizgi:#35552a}
 *{box-sizing:border-box}
@@ -138,5 +141,6 @@ const baslik = document.getElementById("baslik");
 ara.oninput = goster;
 sec(0);
 </script>
+<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
 </body>
 </html>
