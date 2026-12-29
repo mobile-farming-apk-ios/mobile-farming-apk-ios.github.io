@@ -42,9 +42,24 @@ dialog input{margin:8px 0 0}
 .sosyal{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .sosyal a{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px;color:#fff;text-decoration:none;font-weight:700;background:var(--kart);border:1px solid var(--cizgi);border-radius:18px}
 .sosyal i{font-style:normal;font-size:1.6rem;width:56px;height:56px;display:grid;place-items:center;border-radius:50%}
+.ust{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:8px 14px;background:#000}
+.ust button{border:0;background:#1c1f1b;border-radius:50%;width:44px;height:44px;padding:0;font-size:1.4rem}
+.ust img{width:48px;height:48px;border-radius:50%}
+.ust #giris{margin-left:auto;width:auto;padding:0 28px;border-radius:30px;font-size:1rem;background:var(--yesil);color:#0b1a05}
+.cipler{display:flex;flex-wrap:wrap;gap:8px}
+.cipler button{border-radius:30px;padding:12px 16px}
+.filtre{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0;color:#a9b8a3;font-size:.9rem}
+select{width:100%;margin-top:4px;padding:14px;font:inherit;color:#fff;background:#0f2410;border:1px solid var(--cizgi);border-radius:16px}
+.filtre .tam{grid-column:1/-1}
 </style>
 </head>
 <body>
+<div class="ust">
+  <button id="umenu" aria-label="Menü">☰</button>
+  <img src="icon-192.png" alt="">
+  <button id="giris">Giriş Yap</button>
+  <button id="uc" aria-label="Diğer">⋮</button>
+</div>
 <div class="sar">
   <header class="afis">
     <svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -66,6 +81,17 @@ dialog input{margin:8px 0 0}
     <a id="youtube"><i style="background:#d32020">🎬</i>YouTube</a>
   </div>
   <div class="kesfet"><h2><b>★</b> <span id="baslik">Modları keşfet</span></h2><span id="sayi">0 mod</span></div>
+  <div class="cipler">
+    <button data-o="hafta">👑 Haftanın Seçimi</button>
+    <button data-o="devam">🛠️ Devam Eden</button>
+    <button data-o="paket">💾 Paketler</button>
+    <button id="sss">❓ Yardım / SSS</button>
+  </div>
+  <div class="filtre">
+    <select id="sira" class="tam" aria-label="Sıralama"><option value="yeni">🆕 En yeni</option><option value="ad">Ada göre</option><option value="puan">Puana göre</option></select>
+    <label>Marka<select id="marka"><option value="">Tüm markalar</option></select></label>
+    <label>En az puan<select id="puan"><option value="0">Hepsi</option><option value="3">3+</option><option value="4">4+</option><option value="5">5</option></select></label>
+  </div>
   <main id="liste"></main>
   <footer>Bu site resmî değildir ve GIANTS Software ile bağlantısı yoktur.</footer>
 </div>
@@ -80,7 +106,7 @@ dialog input{margin:8px 0 0}
 <script>
 // MODLARINIZI BURAYA EKLEYİN (her satır bir mod)
 const modlar = [
-  // {ad:"Mod adı", surum:23, tur:"Traktör", bilgi:"Kısa açıklama", link:"indirme adresi"},
+  // {ad:"Mod adı", surum:23, tur:"Traktör", marka:"Massey", puan:5, hafta:true, bilgi:"Kısa açıklama", link:"indirme adresi"},
 ];
 // HESAP LİNKLERİNİZİ TIRNAKLARIN İÇİNE YAZIN
 const hesaplar = { instagram: "", youtube: "" };
@@ -90,7 +116,9 @@ for (const [id, adres] of Object.entries(hesaplar)) {
   else a.onclick = () => alert("Link henüz eklenmedi.");
 }
 const ara = document.getElementById("ara"), surumler = document.getElementById("surumler");
-let secili = 0, tur = "";
+let secili = 0, tur = "", ozel = "";
+const sira = document.getElementById("sira"), marka = document.getElementById("marka"), puan = document.getElementById("puan");
+[...new Set(modlar.map(m => m.marka).filter(Boolean))].sort().forEach(x => marka.add(new Option(x, x)));
 [0,11,14,16,18,19,20,22,23,25,26].forEach(s => {
   const b = document.createElement("button");
   b.textContent = s ? "FS " + s : "Tümü";
@@ -100,7 +128,10 @@ let secili = 0, tur = "";
 });
 function goster() {
   const q = ara.value.toLocaleLowerCase("tr");
-  const bulunan = modlar.filter(m => (!secili || m.surum === secili) && (!tur || m.tur === tur) && m.ad.toLocaleLowerCase("tr").includes(q));
+  const bulunan = modlar.filter(m => (!secili || m.surum === secili) && (!tur || m.tur === tur) && (!ozel || m[ozel]) && (!marka.value || m.marka === marka.value) && (m.puan || 0) >= puan.value && m.ad.toLocaleLowerCase("tr").includes(q));
+  if (sira.value === "yeni") bulunan.reverse();
+  if (sira.value === "ad") bulunan.sort((a, b) => a.ad.localeCompare(b.ad, "tr"));
+  if (sira.value === "puan") bulunan.sort((a, b) => (b.puan || 0) - (a.puan || 0));
   document.getElementById("sayi").textContent = bulunan.length + " mod";
   document.getElementById("liste").innerHTML = bulunan.map(m => `<article><div><h3>${m.ad}</h3><p>FS ${m.surum}. ${m.bilgi}</p></div>${m.link ? `<a href="${m.link}">İndir</a>` : `<span>Yakında</span>`}</article>`).join("") || `<p class="bos">Henüz mod eklenmedi.</p>`;
 }
@@ -124,7 +155,7 @@ function yardim() {
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
   document.querySelectorAll("nav button").forEach(x => x.classList.toggle("aktif", x === b));
   const n = b.dataset.n;
-  if (n === "ana") { tur = ""; ara.value = ""; sec(0); scrollTo(0, 0); }
+  if (n === "ana") { ozel = ""; cipIsaretle(); marka.value = ""; puan.value = "0"; tur = ""; ara.value = ""; sec(0); scrollTo(0, 0); }
   if (n === "ara") { ara.scrollIntoView(); ara.focus(); }
   if (n === "kategori") ac("Kategori", ["", "Traktör", "Römork", "Biçerdöver", "Ekipman", "Harita", "Diğer"].map(t => `<button onclick="turSec('${t}')">${t || "Tümü"}</button>`).join(""));
   if (n === "menu") ac("Menü", `<button onclick="pencere.close();surumler.scrollIntoView()">Sürümler</button><button onclick="yardim()">Yardım / SSS</button>`);
@@ -138,7 +169,19 @@ document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
   }
 });
 const baslik = document.getElementById("baslik");
-ara.oninput = goster;
+ara.oninput = sira.onchange = marka.onchange = puan.onchange = goster;
+function cipIsaretle() {
+  document.querySelectorAll("[data-o]").forEach(b => b.setAttribute("aria-pressed", b.dataset.o === ozel));
+}
+document.querySelectorAll("[data-o]").forEach(b => b.onclick = () => {
+  ozel = ozel === b.dataset.o ? "" : b.dataset.o;
+  cipIsaretle();
+  goster();
+});
+const altDugme = n => document.querySelector(`nav [data-n="${n}"]`).click();
+document.getElementById("umenu").onclick = document.getElementById("uc").onclick = () => altDugme("menu");
+document.getElementById("giris").onclick = () => altDugme("profil");
+document.getElementById("sss").onclick = yardim;
 sec(0);
 </script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
