@@ -1,6 +1,6 @@
 // 1) Supabase bilgilerini buraya yaz
-const SB_URL = "BURAYA_PROJECT_URL";
-const SB_KEY = "BURAYA_ANON_KEY"; // secret / service_role anahtarını ASLA yazma
+const SB_URL = "https://yumludwvslqybpdmuesu.supabase.co";
+const SB_KEY = "sb_publishable_LfrSB92s5T4poybRGB26Kg_BsbQAMUU"; // secret / service_role anahtarını ASLA yazma
 
 (() => {
   const hazir = SB_URL.startsWith("https://");
