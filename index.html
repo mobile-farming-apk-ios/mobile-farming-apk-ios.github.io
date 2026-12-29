@@ -35,6 +35,10 @@ nav button.aktif i{margin-top:-30px;width:64px;height:64px;background:radial-gra
 dialog{width:min(92vw,420px);color:#fff;background:#0f2410;border:1px solid var(--cizgi);border-radius:20px}
 dialog button{width:100%;margin-top:8px}
 dialog input{margin:8px 0 0}
+.afis img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.6)}
+.sosyal{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.sosyal a{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px;color:#fff;text-decoration:none;font-weight:700;background:var(--kart);border:1px solid var(--cizgi);border-radius:18px}
+.sosyal i{font-style:normal;font-size:1.6rem;width:56px;height:56px;display:grid;place-items:center;border-radius:50%}
 </style>
 </head>
 <body>
@@ -49,10 +53,15 @@ dialog input{margin:8px 0 0}
       <g fill="#c92a2a"><path d="M262 140h62v24h-62zM270 115h30v27h-30z"/></g>
       <g fill="#111" stroke="#bbb" stroke-width="4"><circle cx="275" cy="168" r="19"/><circle cx="320" cy="174" r="12"/></g>
     </svg>
-    <div><h1>Farm Simülatör Mobile</h1><p>Tekli mod platformu</p></div>
+    <img src="afis.jpg" alt="" onerror="this.remove()">
+    <div><h1>Farm Simülatör Mobile</h1><p>Tarımın En Güçlü Mod Platformu</p></div>
   </header>
   <input id="ara" type="search" placeholder="Mod ara (traktör, römork, balya)" aria-label="Mod ara">
   <div class="surumler" id="surumler"></div>
+  <div class="sosyal">
+    <a id="instagram"><i style="background:#b8327f">📷</i>Instagram</a>
+    <a id="youtube"><i style="background:#d32020">🎬</i>YouTube</a>
+  </div>
   <div class="kesfet"><h2><b>★</b> <span id="baslik">Modları keşfet</span></h2><span id="sayi">0 mod</span></div>
   <main id="liste"></main>
   <footer>Bu site resmî değildir ve GIANTS Software ile bağlantısı yoktur.</footer>
@@ -70,6 +79,13 @@ dialog input{margin:8px 0 0}
 const modlar = [
   // {ad:"Mod adı", surum:23, tur:"Traktör", bilgi:"Kısa açıklama", link:"indirme adresi"},
 ];
+// HESAP LİNKLERİNİZİ TIRNAKLARIN İÇİNE YAZIN
+const hesaplar = { instagram: "", youtube: "" };
+for (const [id, adres] of Object.entries(hesaplar)) {
+  const a = document.getElementById(id);
+  if (adres) a.href = adres;
+  else a.onclick = () => alert("Link henüz eklenmedi.");
+}
 const ara = document.getElementById("ara"), surumler = document.getElementById("surumler");
 let secili = 0, tur = "";
 [0,11,14,16,18,19,20,22,23,25,26].forEach(s => {
