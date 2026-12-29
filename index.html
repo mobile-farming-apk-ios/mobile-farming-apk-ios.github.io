@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farm Simülatör Mobile</title>
+<style>
+:root{color-scheme:light;--bg:#f3f7ee;--ink:#17250f;--field:#2f6b25;--on:#fff;--wheat:#f2c230;--line:#c5d4b8}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111c0c;--ink:#eaf3e2;--field:#8fcf6f;--on:#10200a;--line:#34482a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header,main,footer{max-width:720px;margin:auto;padding:20px}
+h1{font-size:clamp(2rem,9vw,3.4rem);line-height:1.05;margin:24px 0 8px;font-weight:900}
+.furrow{height:14px;background:repeating-linear-gradient(105deg,var(--wheat) 0 14px,var(--field) 14px 28px)}
+input{width:100%;padding:12px;font:inherit;border:2px solid var(--line);border-radius:6px;background:transparent;color:var(--ink)}
+ul{list-style:none;padding:0}
+li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:16px 0;border-bottom:1px solid var(--line)}
+h2{font-size:1.1rem;margin:0}
+p{margin:4px 0}
+a,.soon{white-space:nowrap;padding:10px 16px;border-radius:6px}
+a{background:var(--field);color:var(--on);font-weight:700;text-decoration:none}
+.soon{border:1px solid var(--line)}
+footer{font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="furrow"></div>
+<header>
+  <h1>Farm Simülatör Mobile</h1>
+  <p>Mobil çiftlik oyunu için tekli modlar. Bir mod seçin ve indirin.</p>
+</header>
+<main>
+  <input id="ara" type="search" placeholder="Mod ara" aria-label="Mod ara">
+  <ul id="liste"></ul>
+</main>
+<footer>Bu site resmî değildir ve GIANTS Software ile bağlantısı yoktur.</footer>
+<script>
+// Modlarınızı buraya yazın. link: GitHub Releases indirme adresi
+const modlar = [
+  // {ad:"Mod adı", bilgi:"Kısa açıklama", link:"indirme adresi"},
+];
+const liste = document.getElementById("liste");
+function goster(aranan = "") {
+  const bulunan = modlar.filter(m => m.ad.toLocaleLowerCase("tr").includes(aranan.toLocaleLowerCase("tr")));
+  liste.innerHTML = bulunan.map(m => `<li><div><h2>${m.ad}</h2><p>${m.bilgi}</p></div>${m.link ? `<a href="${m.link}">İndir</a>` : `<span class="soon">Yakında</span>`}</li>`).join("") || (modlar.length ? "<li>Mod bulunamadı.</li>" : "<li>Modlar yakında eklenecek.</li>");
+}
+document.getElementById("ara").addEventListener("input", e => goster(e.target.value));
+goster();
+</script>
+</body>
+</html>
